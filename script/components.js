@@ -6,11 +6,12 @@
 //     <script src="script/components.js"></script>
 //     ...page content...
 //     <div id="site-footer"></div>
-//     <script src="script/script.js"></script>
 //
 // The nav is injected immediately (this script runs synchronously right after
-// #site-nav), so it is in place before script.js looks up `.navbar`. The footer
-// is injected on DOMContentLoaded, once #site-footer has been parsed.
+// #site-nav), so it renders with the page instead of flashing in late. The
+// footer is injected on DOMContentLoaded, once #site-footer has been parsed.
+//
+// Mobile menu closes when the user taps outside the navbar.
 
 (function () {
     const NAV_LINKS = [
@@ -70,14 +71,23 @@
 
     const footerHTML = `
     <footer id="footer">
-        <div class="container-fluid">
-            <div class="social-icons mt-4 copyright">
-                <p style="margin: 0;">
-                    <span>Copyright © ${new Date().getFullYear()} Emily Kampa - All Rights Reserved.</span>
-                    <!-- social media icons -->
-                    <a href="https://www.instagram.com/stressyandlemonzesty/" target="_blank" style="float: right; font-size: 16px; color: rgb(89, 89, 89); padding-right: 5px;"><i class="fab fa-instagram"></i></a>
-                    <a href="https://www.linkedin.com/in/emilykampa/" target="_blank" style="float: right; font-size: 16px; color: rgb(89, 89, 89); padding-right: 5px;"><i class="fab fa-linkedin"></i></a>
-                </p>
+        <div class="container-fluid site-footer">
+            <p class="site-footer__copyright">Copyright © ${new Date().getFullYear()} Emily Kampa - All Rights Reserved.</p>
+            <div class="site-footer__social">
+                <a href="https://www.instagram.com/stressyandlemonzesty/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="2" y="2" width="20" height="20" rx="5"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                    </svg>
+                </a>
+                <a href="https://www.linkedin.com/in/emilykampa/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="LinkedIn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+                        <rect x="2" y="9" width="4" height="12"/>
+                        <circle cx="4" cy="4" r="2"/>
+                    </svg>
+                </a>
             </div>
         </div>
     </footer>`;
@@ -88,5 +98,16 @@
     document.addEventListener('DOMContentLoaded', () => {
         const footerSlot = document.getElementById('site-footer');
         if (footerSlot) footerSlot.outerHTML = footerHTML;
+    });
+
+    // Close the mobile menu when the user taps anywhere outside the navbar
+    document.addEventListener('pointerdown', (event) => {
+        const menu = document.getElementById('navbarSupportedContent');
+        const menuIsOpen = menu && menu.classList.contains('show');
+        const tappedInsideNav = event.target.closest('.navbar');
+    
+        if (menuIsOpen && !tappedInsideNav) {
+        bootstrap.Collapse.getOrCreateInstance(menu).hide();
+        }
     });
 })();
